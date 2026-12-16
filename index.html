@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Ibex Lib — Content Manager Portal</title>
+  <!-- Load Tailwind CSS for responsive layout and visual styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    :root {
+      --brand-butter: #FDD77A;
+      --brand-butter-soft: #FEF4D6;
+      --brand-chocolate: #421E0E;
+      --brand-cobalt: #0F41B5;
+      --brand-cobalt-hover: #0B328C;
+    }
+    @keyframes waliaStride {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-2.5px) rotate(-2deg); }
+    }
+    .walia-animate { animation: waliaStride 2.2s ease-in-out infinite; }
+
+    /* Interactive Editorial Card-Drawer Artwork Backdrop */
+    #editorial-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      filter: blur(18px) saturate(1.08);
+      transform: scale(1.05);
+      transition: transform 0.35s ease-out;
+    }
+    @keyframes cardDrawerFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .drawer-cards-float {
+      animation: cardDrawerFloat 5.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-[#DFBA8C] text-[#421E0E] min-h-screen p-4 sm:p-8 md:p-10 antialiased relative overflow-x-hidden">
+
+  <!-- Interactive Editorial Artwork Background (Warm Sand Walls, Terracotta Floor, Silhouette & Pastel Index Cards) -->
+  <div id="editorial-backdrop" aria-hidden="true">
+    <svg id="editorial-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+      <!-- Split Warm Sand & Caramel Architectural Walls -->
+      <rect x="0" y="0" width="540" height="720" fill="#E8C9A4" />
+      <rect x="540" y="0" width="900" height="780" fill="#C19363" />
+      <line x1="540" y1="0" x2="540" y2="720" stroke="#F6E6D2" stroke-width="3" />
+      <!-- Terracotta Floor Plane -->
+      <polygon points="0,720 540,720 1440,860 1440,900 0,900" fill="#D59E84" />
+      <polyline points="0,720 540,720 1440,860" fill="none" stroke="#F6E6D2" stroke-width="3" />
+
+      <!-- Stylized Silhouette & Pastel Index Card Drawer (Left & Right Editorial Balance) -->
+      <g transform="translate(170, 90)">
+        <!-- Head & Torso Silhouette -->
+        <path d="M170,130 C170,45 315,45 320,135 L325,210 L420,420 L420,820 L140,820 L155,440 C120,410 95,350 95,280 L170,280 Z" fill="#181514" stroke="#F6E6D2" stroke-width="2.5" />
+        <!-- Ear Line -->
+        <path d="M192,165 C176,165 176,205 194,205" fill="none" stroke="#F6E6D2" stroke-width="2.2" stroke-linecap="round" />
+
+        <!-- Accordion Pastel Index Cards (Butter Yellow, Cream, Terracotta, Periwinkle Blue) -->
+        <g class="drawer-cards-float">
+          <rect x="235" y="135" width="125" height="145" rx="4" fill="#F6E6D2" stroke="#421E0E" stroke-width="1.5" />
+          <rect x="255" y="120" width="125" height="145" rx="4" fill="#FDD77A" stroke="#421E0E" stroke-width="1.5" />
+          <rect x="278" y="148" width="125" height="145" rx="4" fill="#B8C5E8" stroke="#421E0E" stroke-width="1.5" />
+          <rect x="300" y="165" width="125" height="145" rx="4" fill="#F2BA7D" stroke="#421E0E" stroke-width="1.5" />
+          <rect x="322" y="182" width="125" height="145" rx="4" fill="#FEF4D6" stroke="#421E0E" stroke-width="1.5" />
+          <rect x="345" y="198" width="125" height="145" rx="4" fill="#B8C5E8" stroke="#421E0E" stroke-width="1.5" />
+          <!-- Front Mask Drawer Face -->
+          <path d="M368,215 L495,215 L485,365 C445,395 390,390 362,350 Z" fill="#181514" stroke="#F6E6D2" stroke-width="2.5" />
+          <path d="M385,285 L418,285 M442,285 L475,285 M430,275 L430,315 L420,315" fill="none" stroke="#F6E6D2" stroke-width="2" stroke-linecap="round" />
+        </g>
+
+        <!-- Reaching Hands Sorting the Catalogue Cards -->
+        <path d="M-170,220 L145,335 L295,235 C315,225 335,240 315,255 L265,285 L155,390 L-170,310 Z" fill="#181514" stroke="#F6E6D2" stroke-width="2.5" />
+        <path d="M680,260 L465,165 L375,165 C355,165 355,185 380,192 L455,205 L680,315 Z" fill="#181514" stroke="#F6E6D2" stroke-width="2.5" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-5 right-5 z-50 max-w-md bg-[#421E0E] text-[#FDD77A] border-2 border-[#0F41B5] px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-bold"></div>
+
+  <!-- Main Content Manager Application Shell (Frosted Glass over Interactive Art Backdrop) -->
+  <div class="relative z-10 max-w-[1440px] mx-auto bg-white/88 backdrop-blur-md rounded-[32px] shadow-2xl overflow-hidden border-2 border-[#421E0E]/20 transition-all duration-500" id="app-glass-shell">
+
+    <!-- Top Portal Status Bar -->
+    <div class="bg-[#421E0E]/95 text-[#FDD77A] px-6 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="px-3 py-1 rounded-full bg-[#0F41B5] text-white font-extrabold uppercase tracking-wide">Content Manager Workspace</span>
+        <span>Connected to <strong class="text-white">The Ibex Lib Central Catalogue</strong> (5 Physical Branches • 8 Languages)</span>
+      </div>
+      <span class="text-[11px] font-bold text-[#FEF4D6]/85">Editorial & Catalogue Control</span>
+    </div>
+
+    <!-- 2-Column Workspace (Sidebar + Main) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[85vh]">
+
+      <!-- Left Navigation Sidebar -->
+      <aside class="lg:col-span-3 xl:col-span-2 bg-[#FEF4D6]/85 border-r border-[#421E0E]/15 p-6 sm:p-7 flex flex-col justify-between">
+        <div class="space-y-6">
+          <!-- Moving Walia Logo in Butter Yellow, Chocolate & Cobalt -->
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#421E0E] to-[#0F41B5] p-1.5 shadow-lg border-2 border-[#FDD77A] flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 80 80" class="w-full h-full walia-animate">
+                <path d="M22 36 C25 30, 44 30, 52 35 C55 38, 53 46, 47 48 L27 48 Z" fill="#FDD77A" stroke="#FFFFFF" stroke-width="1.5"/>
+                <path d="M50 33 L62 28 L66 33 L61 37 L52 38 Z" fill="#FDD77A" stroke="#FFFFFF" stroke-width="1.5"/>
+                <path d="M54 29 C49 16, 35 12, 27 18 C34 16, 44 19, 50 30" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M29 46 L26 60 M48 46 L53 60" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="font-extrabold text-base leading-tight text-[#421E0E]">The Ibex Lib</h1>
+              <span class="text-[11px] font-extrabold text-[#0F41B5]">Content Manager</span>
+            </div>
+          </div>
+
+          <!-- Editorial Workspace Menu -->
+          <nav id="sidebar-nav" class="space-y-1.5">
+            <button type="button" onclick="switchSection('dashboard', this)" class="nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-bold bg-[#421E0E] text-[#FDD77A] flex items-center gap-2.5 transition">
+              <span>📊</span> Organized Data Hub
+            </button>
+            <button type="button" onclick="switchSection('add-books', this)" class="nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-bold hover:bg-[#FDD77A]/70 text-[#421E0E] flex items-center gap-2.5 transition">
+              <span>📚</span> Add & Classify Books
+            </button>
+            <button type="button" onclick="switchSection('policy-ai', this)" class="nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-bold hover:bg-[#FDD77A]/70 text-[#421E0E] flex items-center gap-2.5 transition">
+              <span>🛡️</span> Policy & Guideline AI
+            </button>
+            <button type="button" onclick="switchSection('mediation', this)" class="nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-bold hover:bg-[#FDD77A]/70 text-[#421E0E] flex items-center gap-2.5 transition">
+              <span>🤝</span> Reader Mediation
+            </button>
+            <button type="button" onclick="switchSection('admin-reports', this)" class="nav-item w-full text-left px-4 py-3 rounded-2xl text-sm font-bold hover:bg-[#FDD77A]/70 text-[#421E0E] flex items-center gap-2.5 transition">
+              <span>📑</span> Super Admin Reports
+            </button>
+          </nav>
+        </div>
+
+        <!-- Editorial Status Card -->
+        <div class="p-4 rounded-2xl bg-[#421E0E] text-[#FDD77A] text-xs space-y-1.5 mt-6 border border-[#0F41B5]/40">
+          <p class="font-extrabold text-white">📚 Editorial Guardrail</p>
+          <p class="opacity-90 text-[11px] leading-relaxed">Physical-only catalogue across 5 branches & 8 languages. All reports sync to Super Admin.</p>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 xl:col-span-10 p-6 sm:p-10 md:p-12 space-y-8 overflow-y-auto">
+
+        <!-- ==================================================================
+             SECTION 1: ORGANIZED DATA DASHBOARD (HOME)
+             ================================================================== -->
+        <section id="sec-dashboard" class="content-section space-y-7">
+          <div id="hero-banner" class="rounded-3xl bg-gradient-to-r from-[#421E0E] via-[#5A2914] to-[#0F41B5] p-7 sm:p-10 text-white flex flex-wrap items-center justify-between gap-6 shadow-xl border-2 border-[#FDD77A]/50 transition-all duration-500">
+            <div class="space-y-2">
+              <span class="px-3.5 py-1 rounded-full bg-[#FDD77A] text-[#421E0E] text-xs font-extrabold uppercase tracking-wider">Editorial & Content Control</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Content Manager Data Dashboard</h2>
+              <p class="text-sm text-[#FEF4D6] max-w-[65ch]">Organize catalogue metadata, auto-categorize incoming titles, audit community guidelines, and dispatch structured reports to Super Admin.</p>
+            </div>
+            <button type="button" onclick="switchSection('add-books')" class="px-6 py-3.5 rounded-full bg-[#FDD77A] text-[#421E0E] text-xs font-extrabold uppercase shadow-lg hover:bg-white hover:text-[#0F41B5] transition">
+              + Add New Book
+            </button>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-5 rounded-3xl bg-[#FEF4D6] border-2 border-[#FDD77A] space-y-1 hover:border-[#0F41B5] transition">
+              <span class="text-xs font-extrabold uppercase text-[#0F41B5]">Total Catalogue Books</span>
+              <p id="kpi-book-count" class="text-3xl font-extrabold text-[#421E0E]">3,054</p>
+              <p class="text-xs text-[#421E0E]/75">Across 5 physical branches</p>
+            </div>
+            <div class="p-5 rounded-3xl bg-[#FEF4D6] border-2 border-[#FDD77A] space-y-1 hover:border-[#0F41B5] transition">
+              <span class="text-xs font-extrabold uppercase text-[#0F41B5]">Supported Languages</span>
+              <p class="text-3xl font-extrabold text-[#421E0E]">8 Languages</p>
+              <p class="text-xs text-[#421E0E]/75">EN, AM, OM, TI, AA, SGW, WAL, SID</p>
+            </div>
+            <div class="p-5 rounded-3xl bg-[#0F41B5] text-white space-y-1 shadow-md">
+              <span class="text-xs font-extrabold uppercase text-[#FDD77A]">Open Reader Mediations</span>
+              <p id="kpi-open-cases" class="text-3xl font-extrabold">2</p>
+              <p class="text-xs text-white/85">Review & compromise queue</p>
+            </div>
+            <div class="p-5 rounded-3xl bg-[#421E0E] text-white space-y-1 shadow-md">
+              <span class="text-xs font-extrabold uppercase text-[#FDD77A]">Policy Audit Score</span>
+              <p class="text-3xl font-extrabold">99.4%</p>
+              <p class="text-xs text-[#FEF4D6]/85">186 reader reviews checked</p>
+            </div>
+          </div>
+
+          <!-- Organized Catalogue Table -->
+          <div class="p-6 rounded-3xl bg-white border-2 border-[#421E0E]/15 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="font-extrabold text-lg text-[#421E0E]">Recently Organized & Classified Books</h3>
+              <input id="dash-search" oninput="renderCatalogueTable()" placeholder="Filter by title, author, or category..." class="px-4 py-2 rounded-full bg-[#FEF4D6] border border-[#421E0E]/25 text-xs font-semibold text-[#421E0E] w-full sm:w-72 focus:outline-none focus:border-[#0F41B5]" />
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-[#421E0E]/15 text-[#421E0E]/70 uppercase">
+                    <th class="py-2.5">Book ID & Title</th>
+                    <th class="py-2.5">Author</th>
+                    <th class="py-2.5">Auto-Category</th>
+                    <th class="py-2.5">Branch & QR</th>
+                  </tr>
+                </thead>
+                <tbody id="catalogue-table-body" class="divide-y divide-[#421E0E]/10"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 2: ADD & AUTO-CLASSIFY NEW BOOKS
+             ================================================================== -->
+        <section id="sec-add-books" class="content-section hidden space-y-6">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-[#FDD77A] text-[#421E0E] text-xs font-extrabold uppercase">Catalogue Intake</span>
+            <h2 class="text-2xl font-extrabold mt-2 text-[#421E0E]">Add & Auto-Classify New Physical Books</h2>
+            <p class="text-sm text-[#421E0E]/80 max-w-[65ch]">Enter a book title, synopsis, and branch. The classifier suggests the best category and assigns a physical copy QR code.</p>
+          </div>
+
+          <form onsubmit="addNewBook(event)" class="p-6 sm:p-8 rounded-3xl bg-[#FEF4D6] border-2 border-[#421E0E]/20 space-y-4 max-w-3xl">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-extrabold uppercase mb-1">Book Title (English) *</label>
+                <input id="book-title-input" required placeholder="e.g., Ethiopian Constitutional Law" class="w-full px-4 py-3 rounded-xl bg-white border border-[#421E0E]/20 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold uppercase mb-1">Author Name *</label>
+                <input id="book-author-input" required placeholder="e.g., Prof. Fasil Nahum" class="w-full px-4 py-3 rounded-xl bg-white border border-[#421E0E]/20 text-sm font-semibold" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-extrabold uppercase mb-1">Target Library Branch</label>
+                <select id="book-branch-input" class="w-full px-4 py-3 rounded-xl bg-white border border-[#421E0E]/20 text-sm font-bold">
+                  <option>Addis Ababa Central National Library</option>
+                  <option>Bole Medhanialem Innovation Library</option>
+                  <option>Adama Gadaa Heritage Library</option>
+                  <option>Hawassa Lakeside Sidama Library</option>
+                  <option>Bahir Dar Blue Nile Cultural Library</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold uppercase mb-1">Category (Auto-Detected or Manual)</label>
+                <select id="book-cat-input" class="w-full px-4 py-3 rounded-xl bg-white border border-[#421E0E]/20 text-sm font-bold">
+                  <option>Law & Politics</option>
+                  <option>Literature</option>
+                  <option>History & Culture</option>
+                  <option>Science & Tech</option>
+                  <option>Personal Development</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold uppercase mb-1">Synopsis / Content Keywords (Auto-Classifies on Typing)</label>
+              <textarea id="book-desc-input" oninput="autoClassifySynopsis()" rows="3" required placeholder="Describe the book subject (e.g., constitution, courts, novel, software, history)..." class="w-full p-4 rounded-2xl bg-white border border-[#421E0E]/20 text-sm"></textarea>
+            </div>
+
+            <button type="submit" class="px-6 py-3.5 rounded-full bg-[#0F41B5] hover:bg-[#421E0E] text-white text-xs font-extrabold uppercase shadow transition">
+              + Save Book & Generate Copy QR Code
+            </button>
+          </form>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 3: POLICY & COMMUNITY GUIDELINE AI CHECKER
+             ================================================================== -->
+        <section id="sec-policy-ai" class="content-section hidden space-y-6">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-[#421E0E] text-[#FDD77A] text-xs font-extrabold uppercase">Editorial Compliance</span>
+            <h2 class="text-2xl font-extrabold mt-2 text-[#421E0E]">Policy & Community Guideline Audit</h2>
+            <p class="text-sm text-[#421E0E]/80 max-w-[65ch]">Scan book descriptions, announcements, or reader reviews against The Ibex Lib cultural, copyright, and community safety rules.</p>
+          </div>
+
+          <div class="p-6 sm:p-8 rounded-3xl bg-[#FEF4D6] border-2 border-[#421E0E]/20 space-y-4 max-w-3xl">
+            <textarea id="policy-check-text" rows="4" class="w-full p-4 rounded-2xl bg-white border border-[#421E0E]/20 text-sm" placeholder="Paste review, announcement, or book description to audit...">Welcome to Saturday's multilingual reading circle at Bole Medhanialem Innovation Library! All 8 languages are celebrated.</textarea>
+            <button type="button" onclick="runPolicyAudit()" class="px-6 py-3 rounded-full bg-[#0F41B5] hover:bg-[#421E0E] text-white text-xs font-extrabold uppercase transition">
+              🛡️ Run Guideline Compliance Check
+            </button>
+            <div id="policy-audit-result" class="p-4 rounded-2xl bg-white border border-[#0F41B5]/30 text-xs font-bold text-[#0F41B5]">
+              ✓ Ready to audit text against community and copyright standards.
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 4: READER COMPLIMENT & COMPROMISE MEDIATION
+             ================================================================== -->
+        <section id="sec-mediation" class="content-section hidden space-y-6">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-[#FDD77A] text-[#421E0E] text-xs font-extrabold uppercase">Community Relations</span>
+            <h2 class="text-2xl font-extrabold mt-2 text-[#421E0E]">Reader Feedback & Compromise Mediation Desk</h2>
+            <p class="text-sm text-[#421E0E]/80 max-w-[65ch]">Review reader compliments, return-delay explanations, and branch suggestions across all 5 libraries.</p>
+          </div>
+          <div id="mediation-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 5: SUPER ADMIN REPORT TEMPLATES
+             ================================================================== -->
+        <section id="sec-admin-reports" class="content-section hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-[#421E0E] text-[#FDD77A] text-xs font-extrabold uppercase">Executive Reporting</span>
+              <h2 class="text-2xl font-extrabold mt-2 text-[#421E0E]">Content Manager Report to Super Admin</h2>
+            </div>
+            <div class="flex bg-[#FEF4D6] p-1.5 rounded-full border border-[#421E0E]/20">
+              <button type="button" onclick="setReportPeriod('Weekly', this)" class="cm-rep-tab px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#421E0E] text-[#FDD77A]">Weekly</button>
+              <button type="button" onclick="setReportPeriod('Monthly', this)" class="cm-rep-tab px-4 py-1.5 rounded-full text-xs font-extrabold text-[#421E0E]">Monthly</button>
+              <button type="button" onclick="setReportPeriod('Yearly', this)" class="cm-rep-tab px-4 py-1.5 rounded-full text-xs font-extrabold text-[#421E0E]">Yearly</button>
+            </div>
+          </div>
+
+          <div class="p-6 sm:p-8 rounded-3xl bg-[#FEF4D6] border-2 border-[#421E0E]/20 space-y-4">
+            <h3 id="cm-report-heading" class="text-xl font-extrabold text-[#421E0E]">Weekly Catalogue & Localization Report</h3>
+            <textarea id="cm-report-body" rows="5" class="w-full p-4 rounded-2xl bg-white border border-[#421E0E]/20 text-sm">Weekly Content Summary: Added 42 physical titles across 5 branches, verified 8-language translations, and resolved 2 reader mediation requests with 99.4% policy compliance.</textarea>
+            <button type="button" onclick="dispatchAdminReport()" class="px-6 py-3.5 rounded-full bg-[#0F41B5] hover:bg-[#421E0E] text-white text-xs font-extrabold uppercase transition">
+              🚀 Submit Report to Super Administrator
+            </button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Catalogue, Mediation & Editorial State
+    let totalBooks = 3054;
+    const booksData = [
+      { id: 'BOOK-0001', title: 'Fikir Eske Mekabir', author: 'Haddis Alemayehu', category: 'Literature', branch: 'Addis Ababa Central', qr: 'QR-0001-A' },
+      { id: 'BOOK-0002', title: 'Atomic Habits', author: 'James Clear', category: 'Personal Development', branch: 'Bole Medhanialem', qr: 'QR-0002-A' },
+      { id: 'BOOK-0003', title: 'Things Fall Apart', author: 'Chinua Achebe', category: 'Literature', branch: 'Bahir Dar Blue Nile', qr: 'QR-0003-A' },
+      { id: 'BOOK-0004', title: 'Oromummaa: Culture & History', author: 'Asafa Jalata', category: 'History & Culture', branch: 'Adama Gadaa Heritage', qr: 'QR-0004-A' }
+    ];
+
+    const mediationCases = [
+      { id: 'MED-104', reader: 'Dimetros Hailnek', topic: '1-Day Transit Delay Grace Request', note: 'Requested 24-hour return extension due to court travel.', status: 'Open' },
+      { id: 'MED-105', reader: 'Selamawit Tadesse', topic: 'Compliment on 8-Language Catalogue', note: 'Praised Amharic and Afaan Oromo translations at Bole branch.', status: 'Open' }
+    ];
+
+    // Subtle Cursor Parallax for Editorial Artwork Backdrop
+    window.addEventListener('mousemove', (e) => {
+      const svg = document.getElementById('editorial-svg');
+      if (!svg) return;
+      const dx = (e.clientX / window.innerWidth - 0.5) * -18;
+      const dy = (e.clientY / window.innerHeight - 0.5) * -14;
+      svg.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(1.04)`;
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__cmToastTimer);
+      window.__cmToastTimer = setTimeout(() => t.classList.add('hidden'), 3800);
+    }
+
+    function switchSection(id, btn) {
+      document.querySelectorAll('.content-section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById(`sec-${id}`);
+      if (target) target.classList.remove('hidden');
+
+      if (btn) {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('bg-[#421E0E]', 'text-[#FDD77A]'));
+        btn.classList.add('bg-[#421E0E]', 'text-[#FDD77A]');
+      }
+    }
+
+    function renderCatalogueTable() {
+      const q = (document.getElementById('dash-search')?.value || '').toLowerCase().trim();
+      const filtered = booksData.filter(b => !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.category.toLowerCase().includes(q));
+      document.getElementById('catalogue-table-body').innerHTML = filtered.map(b => `
+        <tr class="hover:bg-[#FEF4D6]/60 transition">
+          <td class="py-3 pr-2"><strong class="block text-[#421E0E]">${b.title}</strong><span class="text-[11px] text-[#421E0E]/65">${b.id}</span></td>
+          <td class="py-3 font-semibold">${b.author}</td>
+          <td class="py-3"><span class="px-2.5 py-1 rounded-full bg-[#FEF4D6] text-[#0F41B5] border border-[#0F41B5]/20 font-extrabold">${b.category}</span></td>
+          <td class="py-3 font-bold">${b.branch} <span class="text-[#421E0E]/50">(${b.qr})</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function autoClassifySynopsis() {
+      const text = document.getElementById('book-desc-input').value.toLowerCase();
+      const catSelect = document.getElementById('book-cat-input');
+      if (text.includes('law') || text.includes('constitution') || text.includes('court')) catSelect.value = 'Law & Politics';
+      else if (text.includes('software') || text.includes('code') || text.includes('science')) catSelect.value = 'Science & Tech';
+      else if (text.includes('history') || text.includes('culture') || text.includes('gadaa')) catSelect.value = 'History & Culture';
+      else if (text.includes('habit') || text.includes('productivity')) catSelect.value = 'Personal Development';
+      else catSelect.value = 'Literature';
+    }
+
+    function addNewBook(e) {
+      e.preventDefault();
+      totalBooks += 1;
+      const newId = `BOOK-${String(totalBooks).padStart(4, '0')}`;
+      const title = document.getElementById('book-title-input').value.trim();
+      const author = document.getElementById('book-author-input').value.trim();
+      const branch = document.getElementById('book-branch-input').value;
+      const category = document.getElementById('book-cat-input').value;
+
+      booksData.unshift({ id: newId, title, author, category, branch, qr: `QR-${totalBooks}-A` });
+      document.getElementById('kpi-book-count').textContent = totalBooks.toLocaleString();
+      renderCatalogueTable();
+      e.target.reset();
+      switchSection('dashboard', document.querySelector('#sidebar-nav .nav-item'));
+      showToast(`📚 Added "${title}" (${newId}) and generated QR-${totalBooks}-A!`);
+    }
+
+    function runPolicyAudit() {
+      const txt = document.getElementById('policy-check-text').value.trim();
+      const res = document.getElementById('policy-audit-result');
+      if (!txt) {
+        res.textContent = '⚠️ Enter text to inspect.';
+        return;
+      }
+      res.textContent = '✅ PASSED: Content meets The Ibex Lib cultural, copyright, and community safety guidelines.';
+      showToast('🛡️ Guideline check passed!');
+    }
+
+    function renderMediations() {
+      document.getElementById('kpi-open-cases').textContent = mediationCases.filter(c => c.status === 'Open').length;
+      document.getElementById('mediation-list').innerHTML = mediationCases.map((c, idx) => `
+        <div class="p-6 rounded-3xl border-2 ${c.status === 'Resolved' ? 'bg-[#FEF4D6] border-[#0F41B5]' : 'bg-white border-[#FDD77A]'} space-y-3 shadow-sm">
+          <div class="flex justify-between text-xs font-extrabold">
+            <span>${c.id} • ${c.reader}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#421E0E] text-[#FDD77A]">${c.status}</span>
+          </div>
+          <h3 class="font-extrabold text-base text-[#421E0E]">${c.topic}</h3>
+          <p class="text-xs text-[#421E0E]/80">${c.note}</p>
+          <button type="button" onclick="resolveMediation(${idx})" class="px-4 py-2 rounded-full bg-[#0F41B5] hover:bg-[#421E0E] text-white text-xs font-extrabold transition">
+            ${c.status === 'Resolved' ? '✓ Resolved' : '🤝 Approve & Resolve Case'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function resolveMediation(idx) {
+      mediationCases[idx].status = 'Resolved';
+      renderMediations();
+      showToast(`🤝 Case ${mediationCases[idx].id} resolved and logged!`);
+    }
+
+    function setReportPeriod(period, btn) {
+      document.querySelectorAll('.cm-rep-tab').forEach(b => b.classList.remove('bg-[#421E0E]', 'text-[#FDD77A]'));
+      if (btn) btn.classList.add('bg-[#421E0E]', 'text-[#FDD77A]');
+      document.getElementById('cm-report-heading').textContent = `${period} Catalogue & Localization Report`;
+    }
+
+    function dispatchAdminReport() {
+      const heading = document.getElementById('cm-report-heading').textContent;
+      showToast(`🚀 "${heading}" submitted to Super Administrator!`);
+    }
+
+    renderCatalogueTable();
+    renderMediations();
+  </script>
+</body>
+</html>
